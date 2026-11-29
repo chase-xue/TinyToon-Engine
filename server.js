@@ -41,8 +41,20 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(filePath).pipe(res);
   });
 });
-
 server.listen(PORT, '0.0.0.0', () => {
+  const os = require('os');
+  const nets = os.networkInterfaces();
+  const ips = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === 'IPv4' && !net.internal) {
+        ips.push({ name, ip: net.address });
+      }
+    }
+  }
   console.log(`🎮 TinyToon Server running at http://0.0.0.0:${PORT}`);
-  console.log(`📱 APK Direct Download: http://192.168.109.21:${PORT}/dist/TinyToon-Adventures.apk`);
+  ips.forEach(({ name, ip }) => {
+    console.log(`🌐 [${name}] http://${ip}:${PORT}/`);
+    console.log(`📱 [${name} APK] http://${ip}:${PORT}/dist/TinyToon-Adventures.apk`);
+  });
 });

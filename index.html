@@ -709,10 +709,114 @@
             margin-bottom: 16px;
         }
 
-        /* 移动端竖屏状态激活横屏引导 */
-        @media screen and (orientation: portrait) and (max-width: 768px) {
+        /* 移动端竖屏沉浸式掌机布局 (Mobile Portrait Handheld Mode: 上屏游戏 + 下区手柄，不弹窗遮挡) */
+        @media screen and (orientation: portrait) and (max-width: 900px) {
             #rotate-screen-prompt {
-                display: flex;
+                display: none !important;
+            }
+            html, body {
+                width: 100vw;
+                height: 100dvh;
+                margin: 0;
+                padding: 0;
+                overflow: hidden;
+                background: #090c15;
+            }
+            header, .toolbar, #controls-hint, #char-badge {
+                display: none !important;
+            }
+            #game-wrapper {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100dvh !important;
+                max-width: 100vw !important;
+                max-height: 100dvh !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                padding-top: max(64px, calc(env(safe-area-inset-top) + 56px)) !important;
+                background: radial-gradient(circle at 50% 30%, #131c31 0%, #090c15 72%) !important;
+            }
+            canvas {
+                width: 100vw !important;
+                height: auto !important;
+                max-width: 100vw !important;
+                max-height: 58dvh !important;
+                display: block !important;
+                box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75) !important;
+            }
+            #hud-container {
+                top: max(6px, env(safe-area-inset-top));
+                left: max(10px, env(safe-area-inset-left));
+                gap: 1px;
+            }
+            .hud-row {
+                font-size: 13px;
+            }
+            .hud-heart {
+                width: 13px;
+                height: 13px;
+            }
+            #hud-shield-badge {
+                font-size: 9px !important;
+                padding: 1px 4px !important;
+            }
+            #touch-hero-bar {
+                top: max(8px, env(safe-area-inset-top));
+                right: max(10px, env(safe-area-inset-right));
+                gap: 5px;
+            }
+            .touch-hero-btn {
+                width: 34px;
+                height: 34px;
+            }
+            .touch-hero-btn .hero-avatar {
+                font-size: 15px;
+            }
+            #joystick-zone {
+                left: max(12px, env(safe-area-inset-left));
+                bottom: max(24px, env(safe-area-inset-bottom));
+                width: 165px;
+                height: 165px;
+            }
+            #joystick-base {
+                width: 120px;
+                height: 120px;
+                left: 22px;
+                bottom: 22px;
+            }
+            #joystick-stick {
+                width: 52px;
+                height: 52px;
+            }
+            #touch-action-cluster {
+                right: max(12px, env(safe-area-inset-right));
+                bottom: max(24px, env(safe-area-inset-bottom));
+                width: 185px;
+                height: 185px;
+            }
+            .touch-jump-btn {
+                width: 72px;
+                height: 72px;
+                bottom: 10px;
+                right: 8px;
+            }
+            .touch-skill-btn {
+                width: 62px;
+                height: 62px;
+                bottom: 80px;
+                right: 68px;
+            }
+            .touch-slide-btn {
+                width: 56px;
+                height: 56px;
+                bottom: 10px;
+                right: 92px;
             }
         }
 
@@ -1556,27 +1660,27 @@ function resizeGameView() {
     const isFullscreen = !!document.fullscreenElement || !!document.webkitFullscreenElement;
 
     if ((isLandscape && isMobileDevice) || isFullscreen) {
+        // 手机横屏 / 全屏模式：垂直锁定 540px，水平按屏幕真实长宽比 1:1 铺满全屏，零黑边零失真
         const screenW = window.innerWidth;
         const screenH = window.innerHeight;
         const aspect = Math.max(1.333, screenW / Math.max(1, screenH));
 
         CANVAS_H = BASE_CANVAS_H;
         CANVAS_W = Math.round(BASE_CANVAS_H * aspect);
-
-        canvas.width = CANVAS_W;
-        canvas.height = CANVAS_H;
-
-        // 重新设置图像平滑算法，确保手绘高清精灵图极致平滑清晰
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+    } else if (!isLandscape && isMobileDevice) {
+        // 手机竖屏掌机模式：宽度铺满 100vw，保持 680x540 舒适动作视野与零形变画质，下方为触控手柄区
+        CANVAS_H = BASE_CANVAS_H;
+        CANVAS_W = 680;
     } else {
+        // 桌面标准窗口模式 (960x540)
         CANVAS_H = BASE_CANVAS_H;
         CANVAS_W = 960;
-        canvas.width = CANVAS_W;
-        canvas.height = CANVAS_H;
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
     }
+
+    canvas.width = CANVAS_W;
+    canvas.height = CANVAS_H;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     if (typeof player !== 'undefined' && player) {
         const targetCamX = player.x - CANVAS_W / 2 + 60;
@@ -1589,6 +1693,12 @@ window.addEventListener('orientationchange', () => {
     setTimeout(resizeGameView, 100);
     setTimeout(resizeGameView, 300);
 });
+if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', () => {
+        setTimeout(resizeGameView, 80);
+        setTimeout(resizeGameView, 250);
+    });
+}
 document.addEventListener('fullscreenchange', resizeGameView);
 document.addEventListener('webkitfullscreenchange', resizeGameView);
 resizeGameView();

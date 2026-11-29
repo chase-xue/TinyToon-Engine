@@ -26,8 +26,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 1. 强制横屏与无标题全屏
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        // 1. 重力感应自由切换横竖屏与无标题全屏
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         // 2. 异形屏 / 刘海屏适配：延伸至屏幕边缘
